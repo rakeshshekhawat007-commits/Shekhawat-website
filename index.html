@@ -1,1 +1,280 @@
-hello
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shekhawat Sales & Attendance</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#eef2f7;color:#1e293b}
+header{background:#17324d;color:white;padding:20px}
+header h1{margin:0}
+header p{margin:6px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;background:white;padding:12px;position:sticky;top:0}
+button{padding:11px 15px;border:0;border-radius:7px;background:#e2e8f0;cursor:pointer;font-weight:bold}
+button.active,.primary{background:#2563eb;color:white}
+main{max-width:1100px;margin:auto;padding:15px}
+.page{display:none}
+.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card,.panel{background:white;padding:16px;border-radius:12px;margin-bottom:15px;border:1px solid #e2e8f0}
+.card small{color:#64748b}
+.card strong{font-size:25px;display:block;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+label{display:block;margin-bottom:5px;font-size:14px}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px}
+.actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}
+th{background:#f8fafc}
+canvas{width:100%;max-height:300px}
+@media(max-width:550px){nav button{flex:1}main{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Shekhawat Website</h1>
+<p>Sales, Item Target, Return और Attendance Management</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+<button onclick="showPage('items',this)">Item Targets</button>
+<button onclick="showPage('sales',this)">Sales Entry</button>
+<button onclick="showPage('attendance',this)">Attendance</button>
+<button onclick="showPage('reports',this)">Reports</button>
+</nav>
+
+<main>
+<section id="dashboard" class="page active">
+<div class="cards">
+<div class="card"><small>Total Sales</small><strong id="totalSales">₹0</strong></div>
+<div class="card"><small>Total Target</small><strong id="totalTarget">₹0</strong></div>
+<div class="card"><small>Total Return</small><strong id="totalReturn">₹0</strong></div>
+<div class="card"><small>Target Achievement</small><strong id="achievement">0%</strong></div>
+</div>
+<div class="panel">
+<h2>Monthly Sales Chart</h2>
+<canvas id="salesChart" width="900" height="300"></canvas>
+</div>
+</section>
+
+<section id="items" class="page">
+<div class="panel">
+<h2>Add Product / Item Target</h2>
+<div class="grid">
+<div><label>Item Name</label><input id="itemName" placeholder="Product 1"></div>
+<div><label>Monthly Target ₹</label><input id="itemTarget" type="number" min="0"></div>
+</div>
+<div class="actions">
+<button class="primary" onclick="addItem()">Add Item</button>
+</div>
+</div>
+<div class="panel">
+<h2>Item-wise Report</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Item</th><th>Target</th><th>Sale</th><th>Return</th><th>Net Sale</th><th>Achievement</th></tr></thead>
+<tbody id="itemTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="sales" class="page">
+<div class="panel">
+<h2>Sales and Return Entry</h2>
+<div class="grid">
+<div><label>Date</label><input id="saleDate" type="date"></div>
+<div><label>Item</label><select id="saleItem"></select></div>
+<div><label>Sale Amount ₹</label><input id="saleAmount" type="number" min="0"></div>
+<div><label>Return Amount ₹</label><input id="returnAmount" type="number" min="0"></div>
+<div><label>Note</label><input id="saleNote"></div>
+</div>
+<div class="actions">
+<button class="primary" onclick="addSale()">Save Sales</button>
+</div>
+</div>
+<div class="panel">
+<h2>Sales Records</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Date</th><th>Item</th><th>Sale</th><th>Return</th><th>Note</th></tr></thead>
+<tbody id="salesTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="attendance" class="page">
+<div class="panel">
+<h2>Attendance Entry</h2>
+<div class="grid">
+<div><label>Date</label><input id="attDate" type="date"></div>
+<div><label>Employee Name</label><input id="attName"></div>
+<div><label>Status</label>
+<select id="attStatus">
+<option>Present</option>
+<option>Absent</option>
+<option>Half Day</option>
+<option>Leave</option>
+</select>
+</div>
+<div><label>Time / Note</label><input id="attNote"></div>
+</div>
+<div class="actions">
+<button class="primary" onclick="addAttendance()">Save Attendance</button>
+</div>
+</div>
+<div class="panel">
+<h2>Attendance Records</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Date</th><th>Name</th><th>Status</th><th>Note</th></tr></thead>
+<tbody id="attendanceTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="reports" class="page">
+<div class="panel">
+<h2>Reports</h2>
+<p>आप अपनी Sales Report CSV फाइल में डाउनलोड कर सकते हैं।</p>
+<button class="primary" onclick="downloadReport()">Download CSV Report</button>
+<p style="color:#64748b;font-size:13px">यह शुरुआती वेबसाइट है। फिलहाल डेटा इसी ब्राउज़र में सेव होता है। Cloud database और Login बाद में जोड़े जा सकते हैं।</p>
+</div>
+</section>
+</main>
+
+<footer style="text-align:center;padding:20px;color:#64748b">
+Shekhawat Website
+</footer>
+
+<script>
+let items=JSON.parse(localStorage.getItem("sh_items")||"[]");
+let sales=JSON.parse(localStorage.getItem("sh_sales")||"[]");
+let attendance=JSON.parse(localStorage.getItem("sh_attendance")||"[]");
+
+let today=new Date().toISOString().slice(0,10);
+document.getElementById("saleDate").value=today;
+document.getElementById("attDate").value=today;
+
+function showPage(id,btn){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+}
+
+function money(n){
+return "₹"+Number(n||0).toLocaleString("en-IN");
+}
+
+function saveData(){
+localStorage.setItem("sh_items",JSON.stringify(items));
+localStorage.setItem("sh_sales",JSON.stringify(sales));
+localStorage.setItem("sh_attendance",JSON.stringify(attendance));
+render();
+}
+
+function addItem(){
+let name=document.getElementById("itemName").value.trim();
+let target=Number(document.getElementById("itemTarget").value);
+if(!name){alert("Item का नाम लिखें");return;}
+items.push({name,target});
+document.getElementById("itemName").value="";
+document.getElementById("itemTarget").value="";
+saveData();
+}
+
+function addSale(){
+if(items.length===0){alert("पहले Item Targets में Item जोड़ें");return;}
+sales.push({
+date:document.getElementById("saleDate").value,
+item:document.getElementById("saleItem").value,
+sale:Number(document.getElementById("saleAmount").value),
+ret:Number(document.getElementById("returnAmount").value),
+note:document.getElementById("saleNote").value
+});
+document.getElementById("saleAmount").value="";
+document.getElementById("returnAmount").value="";
+document.getElementById("saleNote").value="";
+saveData();
+}
+
+function addAttendance(){
+let name=document.getElementById("attName").value.trim();
+if(!name){alert("Employee का नाम लिखें");return;}
+attendance.push({
+date:document.getElementById("attDate").value,
+name:name,
+status:document.getElementById("attStatus").value,
+note:document.getElementById("attNote").value
+});
+document.getElementById("attName").value="";
+document.getElementById("attNote").value="";
+saveData();
+}
+
+function render(){
+document.getElementById("saleItem").innerHTML=items.map(x=>`<option>${x.name}</option>`).join("");
+
+document.getElementById("salesTable").innerHTML=sales.map(x=>
+`<tr><td>${x.date}</td><td>${x.item}</td><td>${money(x.sale)}</td><td>${money(x.ret)}</td><td>${x.note||""}</td></tr>`
+).join("");
+
+document.getElementById("attendanceTable").innerHTML=attendance.map(x=>
+`<tr><td>${x.date}</td><td>${x.name}</td><td>${x.status}</td><td>${x.note||""}</td></tr>`
+).join("");
+
+let totalSales=sales.reduce((a,x)=>a+x.sale,0);
+let totalReturn=sales.reduce((a,x)=>a+x.ret,0);
+let totalTarget=items.reduce((a,x)=>a+x.target,0);
+
+document.getElementById("totalSales").textContent=money(totalSales);
+document.getElementById("totalReturn").textContent=money(totalReturn);
+document.getElementById("totalTarget").textContent=money(totalTarget);
+document.getElementById("achievement").textContent=totalTarget?Math.round(totalSales/totalTarget*100)+"%":"0%";
+
+document.getElementById("itemTable").innerHTML=items.map(x=>{
+let s=sales.filter(y=>y.item===x.name).reduce((a,y)=>a+y.sale,0);
+let r=sales.filter(y=>y.item===x.name).reduce((a,y)=>a+y.ret,0);
+return `<tr><td>${x.name}</td><td>${money(x.target)}</td><td>${money(s)}</td><td>${money(r)}</td><td>${money(s-r)}</td><td>${x.target?Math.round(s/x.target*100):0}%</td></tr>`;
+}).join("");
+
+drawChart();
+}
+
+function drawChart(){
+let canvas=document.getElementById("salesChart");
+let ctx=canvas.getContext("2d");
+let months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+let values=months.map((m,i)=>sales.filter(x=>new Date(x.date).getMonth()===i).reduce((a,x)=>a+x.sale,0));
+let max=Math.max(1,...values);
+ctx.clearRect(0,0,canvas.width,canvas.height);
+months.forEach((m,i)=>{
+let x=35+i*70;
+let h=values[i]/max*220;
+ctx.fillStyle="#2563eb";
+ctx.fillRect(x,250-h,38,h);
+ctx.fillStyle="#172033";
+ctx.fillText(m,x,275);
+ctx.fillText(values[i]?Math.round(values[i]/1000)+"k":"0",x,240-h);
+});
+}
+
+function downloadReport(){
+let rows=[["Date","Item","Sale","Return","Note"],...sales.map(x=>[x.date,x.item,x.sale,x.ret,x.note])];
+let csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");
+let link=document.createElement("a");
+link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+link.download="Shekhawat-Sales-Report.csv";
+link.click();
+}
+
+render();
+</script>
+</body>
+</html>
